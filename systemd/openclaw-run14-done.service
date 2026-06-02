@@ -1,0 +1,12 @@
+[Unit]
+Description=Run14 Post-Completion Workflow (auto-triggered)
+After=graphical-session.target
+ConditionPathExists=%h/openclaw_training/modules/usb-llm-data-pipeline/lora-output-qwen-v14-7b/adapter_model.safetensors
+ConditionPathExists=!%t/run14_post_auto_done
+
+[Service]
+Type=oneshot
+Environment=DISPLAY=:0
+ExecStart=/usr/bin/bash -c 'exec /usr/bin/gnome-terminal -- bash -c "bash %h/openclaw_training/scripts/run14_post_workflow.sh; bash"'
+StandardOutput=journal
+StandardError=journal

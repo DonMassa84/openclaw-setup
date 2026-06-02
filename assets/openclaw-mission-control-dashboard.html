@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenClaw · Mission Control</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg:        #0d0b14;
+      --surface:   #13101f;
+      --surface2:  #1a1527;
+      --surface3:  #221c33;
+      --text:      #e2dff0;
+      --muted:     #7c6fa0;
+      --border:    #2d2447;
+      --border2:   #3d3158;
+      --primary:   #a855f7;
+      --primary2:  #7c3aed;
+      --accent:    #e879f9;
+      --success:   #86efac;
+      --warn:      #fbbf24;
+      --error:     #f87171;
+      --info:      #67e8f9;
+      --glow:      rgba(168,85,247,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.6 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Hintergrund-Effekt ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(232,121,249,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .wrap { max-width: 1520px; margin: 0 auto; padding: 24px 20px; position: relative; z-index: 1; }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .logo-mark {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--primary2), var(--accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 20px rgba(168,85,247,0.3);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #c084fc, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle { font-size: .8rem; color: var(--muted); margin-top: 1px; }
+    .meta { font-size: .82rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--primary2), var(--primary));
+      color: #fff; border: none; border-radius: 8px;
+      padding: 8px 16px; cursor: pointer; font-size: .85rem; font-weight: 500;
+      box-shadow: 0 0 14px rgba(168,85,247,0.25);
+      transition: all .2s;
+    }
+    .btn:hover { opacity: .9; box-shadow: 0 0 22px rgba(168,85,247,0.4); transform: translateY(-1px); }
+
+    /* ── Pills ───────────────────────────────────────────────── */
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--surface2); border: 1px solid var(--border2);
+      font-size: .8rem; font-weight: 500;
+    }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .pill-ok   .pill-dot { background: var(--success); box-shadow: 0 0 6px rgba(134,239,172,.5); }
+    .pill-warn .pill-dot { background: var(--warn);    box-shadow: 0 0 6px rgba(251,191,36,.5); }
+    .pill-err  .pill-dot { background: var(--error);   box-shadow: 0 0 6px rgba(248,113,113,.5); }
+    .pill-info .pill-dot { background: var(--primary);  box-shadow: 0 0 6px rgba(168,85,247,.5); }
+
+    /* ── Grid ────────────────────────────────────────────────── */
+    .grid { display: grid; gap: 16px; }
+    @media(min-width:900px)  { .grid { grid-template-columns: repeat(2,1fr); } }
+    @media(min-width:1300px) { .grid { grid-template-columns: repeat(3,1fr); } }
+
+    /* ── Cards ───────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: border-color .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary2), var(--accent), transparent);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .card:hover { border-color: var(--border2); box-shadow: 0 4px 24px var(--glow); }
+    .card:hover::before { opacity: 1; }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: .95rem; font-weight: 600;
+      color: #c4b5fd;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-icon { font-size: 1rem; }
+
+    h3 { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin: 12px 0 5px; }
+    h3:first-child { margin-top: 0; }
+
+    /* ── Code / Pre ──────────────────────────────────────────── */
+    pre, code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem; line-height: 1.5;
+    }
+    pre {
+      white-space: pre-wrap; word-break: break-word;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px;
+      max-height: 220px; overflow-y: auto;
+      margin: 4px 0; color: #d8b4fe;
+    }
+    pre::-webkit-scrollbar { width: 4px; }
+    pre::-webkit-scrollbar-track { background: transparent; }
+    pre::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+    /* ── Status Farben ───────────────────────────────────────── */
+    .ok   { color: var(--success); }
+    .warn { color: var(--warn); }
+    .err  { color: var(--error); }
+    .info { color: var(--info); }
+    .dim  { color: var(--muted); }
+
+    /* ── Badges ──────────────────────────────────────────────── */
+    .badge {
+      display: inline-block; font-size: .72rem; font-weight: 600;
+      padding: 2px 7px; border-radius: 5px; margin-left: 5px;
+    }
+    .badge-ok   { background: rgba(134,239,172,.12); color: var(--success); border: 1px solid rgba(134,239,172,.25); }
+    .badge-err  { background: rgba(248,113,113,.12); color: var(--error);   border: 1px solid rgba(248,113,113,.25); }
+    .badge-warn { background: rgba(251,191,36,.12);  color: var(--warn);    border: 1px solid rgba(251,191,36,.25); }
+
+    /* ── Progress Bar ────────────────────────────────────────── */
+    .progress-wrap { margin: 6px 0 10px; }
+    .progress-bar  { background: var(--surface2); border-radius: 6px; height: 6px; }
+    .progress-fill {
+      height: 6px; border-radius: 6px;
+      background: linear-gradient(90deg, var(--primary2), var(--accent));
+      box-shadow: 0 0 8px rgba(168,85,247,.4);
+      transition: width .5s ease;
+    }
+    .progress-label { font-size: .8rem; color: var(--muted); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Datei-Zeilen ────────────────────────────────────────── */
+    .file-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: .82rem; }
+    .file-row + .file-row { border-top: 1px solid rgba(45,36,71,.5); }
+
+    /* ── Auto-Refresh Indikator ──────────────────────────────── */
+    .refresh-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--primary); margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(168,85,247,.4); }
+      50%      { opacity: .7; box-shadow: 0 0 0 5px rgba(168,85,247,0); }
+    }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    .footer {
+      margin-top: 28px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .78rem; color: var(--muted); flex-wrap: wrap; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-mark">◈</div>
+      <div>
+        <h1>OpenClaw Mission Control</h1>
+        <div class="subtitle">KI-Infrastruktur · Daniel Massa · Shadowmaker</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="meta"><span class="refresh-dot"></span><span id="meta">Verbinde …</span></div>
+      <button class="btn" onclick="loadData()">↻ Aktualisieren</button>
+    </div>
+  </div>
+
+  <!-- Pills -->
+  <div class="pills" id="pills"></div>
+
+  <!-- Grid -->
+  <div class="grid" id="grid"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>OpenClaw · Auto-Refresh alle 60s</span>
+    <span id="footer-ts"></span>
+  </div>
+
+</div>
+<script>
+const MC_DATA = './data/mission_control_status.json';
+const MC_HIST = './data/mission_control_history.json';
+
+async function fetchJson(url) {
+  const r = await fetch(url + '?t=' + Date.now());
+  if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + url);
+  return r.json();
+}
+
+function ok(label)   { return `<span class="ok">✓ ${label}</span>`; }
+function err(label)  { return `<span class="err">✗ ${label}</span>`; }
+function warn(label) { return `<span class="warn">⚠ ${label}</span>`; }
+
+function yesno(v, label = 'vorhanden') {
+  return v ? ok(label) : err(label);
+}
+
+function fileRow(obj, label) {
+  if (!obj) return `<div class="file-row dim">– ${label||'unbekannt'}</div>`;
+  const name  = label || (obj.path||'').split('/').pop();
+  const size  = obj.size  ? ` <span class="dim">${(obj.size/1024).toFixed(1)} KB</span>` : '';
+  const mtime = obj.mtime ? ` <span class="dim">${obj.mtime.split('T')[1]?.slice(0,5)} Uhr</span>` : '';
+  const icon  = obj.exists ? '<span class="ok">✓</span>' : '<span class="err">✗</span>';
+  return `<div class="file-row">${icon} <strong>${name}</strong>${size}${mtime}</div>`;
+}
+
+function progressBar(pctStr) {
+  const m = (pctStr||'').match(/(\d+)%/);
+  const pct = m ? parseInt(m[1]) : 0;
+  const col = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--primary)' : 'var(--warn)';
+  return `<div class="progress-wrap">
+    <div class="progress-bar">
+      <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary2),${col})"></div>
+    </div>
+    <div class="progress-label">${pctStr||'Kein Fortschritt'} &nbsp;·&nbsp; ${pct}%</div>
+  </div>`;
+}
+
+function pill(type, dot, text) {
+  return `<span class="pill pill-${type}"><span class="pill-dot"></span>${text}</span>`;
+}
+
+function card(icon, title, html) {
+  return `<section class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">${icon}</span> ${title}</div>
+    </div>
+    ${html}
+  </section>`;
+}
+
+function render(s, h) {
+  // Meta
+  document.getElementById('meta').innerHTML =
+    `${s.generated_at||'–'} &nbsp;·&nbsp; ${s.host||'–'} &nbsp;·&nbsp; ${s.user||'–'}`;
+  document.getElementById('footer-ts').textContent =
+    'Letzter Load: ' + new Date().toLocaleTimeString('de-DE');
+
+  const failed  = (s.automation?.failed_units||'').trim();
+  const adapter = s.training?.adapter_ready;
+  const run14   = s.training?.run14_progress;
+  const pct     = parseInt((run14||'0%').match(/(\d+)%/)?.[1]||'0');
+
+  // Pills
+  document.getElementById('pills').innerHTML = [
+    pill(adapter ? 'ok' : 'warn', '', `Adapter: ${adapter ? 'bereit' : 'fehlt'}`),
+    pill(pct >= 80 ? 'ok' : 'info', '', `Run14: ${run14||'–'}`),
+    pill(failed ? 'err' : 'ok', '', `Failed Units: ${failed ? failed.split('\n').length : '0'}`),
+    pill('info', '', `Auto-Refresh: 60s`),
+  ].join('');
+
+  const cards = [
+
+    card('🧠', 'Training &amp; GPU', `
+      <h3>Run14 Fortschritt</h3>
+      ${progressBar(run14)}
+      <h3>Adapter</h3>
+      ${yesno(adapter, 'adapter_model.safetensors')}
+      <h3>GPU</h3>
+      <pre>${s.training?.gpu_status||'–'}</pre>
+      <h3>Aktive Prozesse</h3>
+      <pre>${s.training?.active_python||'keine'}</pre>
+      <h3>Scripts</h3>
+      ${fileRow(s.training?.run_status_check,'run_status_check.sh')}
+      ${fileRow(s.training?.morgen_checklist,'morgen_frueh_checklist.sh')}
+      ${fileRow(s.training?.post_run14_workflow,'post_run14_workflow.sh')}
+    `),
+
+    card('🔗', 'LinkedIn Automation', `
+      <h3>Post-Generator</h3>
+      ${fileRow(s.linkedin?.builder_main,'linkedin_post_generator_main.py')}
+      ${fileRow(s.linkedin?.post_generator_pkg,'post_generator/__init__.py')}
+      ${fileRow(s.linkedin?.config,'linkedin_post_config.json')}
+      <h3>Letzter Entwurf</h3>
+      ${fileRow(s.linkedin?.latest_draft_md,'latest_linkedin_post.md')}
+      ${fileRow(s.linkedin?.latest_draft_json,'latest_linkedin_post.json')}
+      <h3>Vorschau</h3>
+      <pre>${s.linkedin?.latest_draft_preview||'– noch kein Entwurf vorhanden –'}</pre>
+      <h3>Archiv</h3>
+      ${fileRow(s.linkedin?.archive_state,'draft_archive_state.json')}
+    `),
+
+    card('📊', 'Pipeline &amp; Dashboard', `
+      <h3>Pipeline HTML</h3>${fileRow(s.dashboard?.pipeline_dashboard)}
+      <h3>Status JSON</h3>${fileRow(s.dashboard?.pipeline_status)}
+      <h3>History JSON</h3>${fileRow(s.dashboard?.pipeline_history)}
+      <h3>Discord Webhooks</h3>${fileRow(s.automation?.discord_channels_env,'discord_channels.env')}
+    `),
+
+    card('⚙️', 'Automation &amp; Timer', `
+      <h3>WORKFLOWS.md</h3>
+      <pre>${s.automation?.workflows_md_lines||'–'} Zeilen</pre>
+      <h3>Workflow-Dokumente</h3>
+      <pre>${s.automation?.workflow_docs_count||'–'}</pre>
+      <h3>Fehlerhafte Units</h3>
+      <pre class="${failed?'err':'ok'}">${failed||'Keine — alles grün ✓'}</pre>
+      <h3>Aktive Timer (Auszug)</h3>
+      <pre>${(s.automation?.systemd_user_timers||'–').split('\n').slice(0,15).join('\n')}</pre>
+    `),
+
+    card('💾', 'Speicher &amp; Festplatten', `
+      <h3>Kritisch (&gt;=80%)</h3>
+      <pre class="warn">${s.storage?.critical||'Keine kritischen Partitionen ✓'}</pre>
+      <h3>Übersicht</h3>
+      <pre>${s.storage?.df||'–'}</pre>
+      <h3>Ollama</h3>
+      <pre>${s.storage?.ollama_dirs||'–'}</pre>
+      <h3>HuggingFace Cache</h3>
+      <pre>${s.storage?.hf_cache||'–'}</pre>
+    `),
+
+    card('📈', 'Verlauf (letzte 10)', `
+      <pre>${
+        Array.isArray(h)
+          ? h.slice(-10).map(e =>
+              `${(e.generated_at||'').slice(11,16)} · Run14: ${e.training?.run14_progress||'–'} · GPU: ${e.training?.gpu_status?.split(',')[0]||'–'}`
+            ).join('\n')
+          : 'Keine Verlaufsdaten'
+      }</pre>
+    `),
+
+  ];
+
+  document.getElementById('grid').innerHTML = cards.join('');
+}
+
+async function loadData() {
+  try {
+    const [s, h] = await Promise.all([fetchJson(MC_DATA), fetchJson(MC_HIST)]);
+    render(s, h);
+  } catch(e) {
+    document.getElementById('meta').textContent = '⚠ Fehler: ' + e.message;
+  }
+}
+
+loadData();
+setInterval(loadData, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[Unit]
+Description=Watch for Run14 adapter_model.safetensors completion
+Documentation=man:systemd.path(5)
+
+[Path]
+PathExists=%h/openclaw_training/modules/usb-llm-data-pipeline/lora-output-qwen-v14-7b/adapter_model.safetensors
+Unit=openclaw-run14-done.service
+TriggerLimitIntervalSec=300
+TriggerLimitBurst=1
+
+[Install]
+WantedBy=default.target

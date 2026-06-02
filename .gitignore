@@ -1,0 +1,22 @@
+# Secrets niemals committen
+*.env
+*Api.txt
+*api_key*
+*token*
+*password*
+*secret*
+auth.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Logs
+*.log
+logs/
+
+# Temporär
+*.tmp
+*.bak
