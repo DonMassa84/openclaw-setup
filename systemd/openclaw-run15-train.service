@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenClaw Run15 LoRA Training — personal_docs + IHK/AEVO
+After=openclaw-run14-done.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/schattenmacher/openclaw_training/modules/usb-llm-data-pipeline
+Environment=BNB_CUDA_VERSION=120
+Environment=PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,max_split_size_mb:128
+Environment=LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
+ExecStart=/home/schattenmacher/llm_env/bin/python3 /home/schattenmacher/openclaw_training/modules/usb-llm-data-pipeline/train_lora_qwen_v15.py
+StandardOutput=append:/home/schattenmacher/openclaw_training/logs/run15_train.log
+StandardError=append:/home/schattenmacher/openclaw_training/logs/run15_train.log
+Restart=no
