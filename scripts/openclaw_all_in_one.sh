@@ -251,11 +251,8 @@ _start_workspace() {
     sleep 0.4
   fi
 
-  # Session erstellen (Breite/Höhe dynamisch)
-  local TW TH
-  TW="$(tput cols 2>/dev/null || echo 200)"
-  TH="$(tput lines 2>/dev/null || echo 50)"
-  tmux new-session -d -s "$SESSION" -x "$TW" -y "$TH"
+  # Session erstellen — feste Größe (Desktop-Icon hat kein tput)
+  tmux new-session -d -s "$SESSION" -x 220 -y 50
 
   # ── Fenster 0: WORKSPACE ──────────────────────────────────────────────────
   tmux rename-window -t "$SESSION:0" "workspace"
