@@ -93,12 +93,15 @@ _fetch() {
 
 # ── Scripts ───────────────────────────────────────────────────────────────────
 _head "SCRIPTS INSTALLIEREN"
-_fetch "scripts/openclaw_all_in_one.sh"       "$SCRIPTS/openclaw_all_in_one.sh"       1
-_fetch "scripts/run14_dashboard.py"           "$SCRIPTS/run14_dashboard.py"           0
-_fetch "scripts/run_status_check.sh"          "$SCRIPTS/run_status_check.sh"          1
-_fetch "scripts/morgen_frueh_checklist.sh"    "$SCRIPTS/morgen_frueh_checklist.sh"    1
-_fetch "scripts/post_run14_workflow.sh"       "$SCRIPTS/post_run14_workflow.sh"       1
-_fetch "scripts/run14_post_workflow.sh"       "$SCRIPTS/run14_post_workflow.sh"       1
+_fetch "scripts/openclaw_all_in_one.sh"                     "$SCRIPTS/openclaw_all_in_one.sh"                     1
+_fetch "scripts/openclaw_start.sh"                          "$SCRIPTS/openclaw_start.sh"                          1
+_fetch "scripts/run14_dashboard.py"                         "$SCRIPTS/run14_dashboard.py"                         0
+_fetch "scripts/run_status_check.sh"                        "$SCRIPTS/run_status_check.sh"                        1
+_fetch "scripts/morgen_frueh_checklist.sh"                  "$SCRIPTS/morgen_frueh_checklist.sh"                  1
+_fetch "scripts/post_run14_workflow.sh"                     "$SCRIPTS/post_run14_workflow.sh"                     1
+_fetch "scripts/run14_post_workflow.sh"                     "$SCRIPTS/run14_post_workflow.sh"                     1
+_fetch "scripts/maintenance/run14_completion_hook.sh"       "$SCRIPTS/maintenance/run14_completion_hook.sh"       1
+_fetch "scripts/maintenance/run14_auto_monitor.sh"          "$SCRIPTS/maintenance/run14_auto_monitor.sh"          1
 
 # ── Mission Control HTML ──────────────────────────────────────────────────────
 _head "MISSION CONTROL DASHBOARD"
